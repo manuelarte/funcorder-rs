@@ -64,6 +64,5 @@ libraries = [
 ]
 ```
 
-
 [dylint]: https://github.com/trailofbits/dylint/
 [uber-function]: https://github.com/uber-go/guide/blob/master/style.md#function-grouping-and-ordering
