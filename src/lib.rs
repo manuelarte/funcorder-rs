@@ -93,21 +93,23 @@ impl<'tcx> LateLintPass<'tcx> for FuncorderRs {
                 continue;
             };
 
-            if let Some(lc) = last_category
-                && current_category.priority() < lc.priority()
-            {
-                let msg = format!(
-                    "methods are not ordered correctly: `{current_category}` declared after `{lc}`"
-                );
-                span_lint_and_help(
-                    cx,
-                    FUNCORDER_RS,
-                    impl_item.span,
-                    msg,
-                    None,
-                    "reorder functions to be constructors, public, restricted",
-                );
-            }
+            let Some(lc) = last_category.filter(|lc| current_category.priority() < lc.priority())
+            else {
+                last_category = Some(current_category);
+                continue;
+            };
+
+            let msg = format!(
+                "methods are not ordered correctly: `{current_category}` declared after `{lc}`"
+            );
+            span_lint_and_help(
+                cx,
+                FUNCORDER_RS,
+                impl_item.span,
+                msg,
+                None,
+                "reorder functions to be constructors, public, restricted",
+            );
             last_category = Some(current_category);
         }
     }
