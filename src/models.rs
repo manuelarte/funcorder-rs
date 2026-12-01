@@ -1,9 +1,9 @@
 use clippy_utils::res::MaybeDef;
 use clippy_utils::{return_ty, sym};
-use rustc_hir::{FnSig, OwnerId};
+use rustc_hir::{FnSig, ImplItem, ImplItemKind, OwnerId};
 use rustc_lint::LateContext;
-use rustc_middle::ty::{Adt, Ty, Visibility};
-use rustc_span::{Symbol, def_id::DefId};
+use rustc_middle::ty::{Adt, Ty};
+use rustc_span::Symbol;
 use std::fmt::Formatter;
 
 #[derive(PartialEq, Eq, Debug, Copy, Clone)]
@@ -20,14 +20,17 @@ pub(super) struct MethodMetadata {
 
 impl MethodMetadata {
     pub(super) fn from<'tcx>(
-        fn_sig: &FnSig<'_>,
         cx: &LateContext<'tcx>,
-        impl_item_owner_id: OwnerId,
+        impl_item: &ImplItem<'_>,
         self_ty: Ty<'tcx>,
-        name: Symbol,
-        visibility: Visibility<DefId>,
     ) -> Option<Self> {
-        if is_constructor(fn_sig, cx, impl_item_owner_id, self_ty) {
+        let ImplItemKind::Fn(fn_sig, _) = &impl_item.kind else {
+            return None;
+        };
+        let name = impl_item.ident.name;
+        let visibility = cx.tcx.visibility(impl_item.owner_id.def_id);
+
+        if is_constructor(fn_sig, cx, impl_item.owner_id, self_ty) {
             Some(Self {
                 kind: MethodKind::Constructor,
                 name,
