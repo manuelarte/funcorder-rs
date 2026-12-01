@@ -11,7 +11,7 @@ extern crate rustc_span;
 
 use crate::models::MethodMetadata;
 use clippy_utils::diagnostics::span_lint_and_help;
-use rustc_hir::{ImplItemKind, Item, ItemKind};
+use rustc_hir::{Item, ItemKind};
 use rustc_lint::{LateContext, LateLintPass};
 
 dylint_linting::declare_late_lint! {
@@ -67,66 +67,48 @@ impl<'tcx> LateLintPass<'tcx> for FuncorderRs {
     // A list of things you might check can be found here:
     // https://doc.rust-lang.org/stable/nightly-rustc/rustc_lint/trait.LateLintPass.html
     fn check_item(&mut self, cx: &LateContext<'_>, item: &Item<'_>) {
-        if let ItemKind::Impl(impl_block) = item.kind {
-            if item.span.from_expansion() {
-                return;
+        let ItemKind::Impl(impl_block) = item.kind else {
+            return;
+        };
+        if item.span.from_expansion() || impl_block.of_trait.is_some() {
+            return;
+        }
+
+        // Get the `Self` type for the `impl` block
+        let self_ty = cx
+            .tcx
+            .type_of(item.owner_id)
+            .instantiate_identity()
+            .skip_norm_wip();
+
+        let mut last_category: Option<MethodMetadata> = None;
+
+        for &impl_item_id in impl_block.items {
+            let impl_item = cx.tcx.hir_impl_item(impl_item_id);
+            if impl_item.span.from_expansion() {
+                continue;
             }
 
-            // Only check inherent impl blocks (not trait implementations)
-            if impl_block.of_trait.is_some() {
-                return;
+            let Some(current_category) = MethodMetadata::from(cx, impl_item, self_ty) else {
+                continue;
+            };
+
+            if let Some(lc) = last_category
+                && current_category.priority() < lc.priority()
+            {
+                let msg = format!(
+                    "methods are not ordered correctly: `{current_category}` declared after `{lc}`"
+                );
+                span_lint_and_help(
+                    cx,
+                    FUNCORDER_RS,
+                    impl_item.span,
+                    msg,
+                    None,
+                    "reorder functions to be constructors, public, restricted",
+                );
             }
-
-            // Get the `Self` type for the `impl` block
-            let self_ty = cx
-                .tcx
-                .type_of(item.owner_id)
-                .instantiate_identity()
-                .skip_norm_wip();
-
-            let mut last_category: Option<MethodMetadata> = None;
-
-            for &impl_item_id in impl_block.items {
-                let impl_item = cx.tcx.hir_impl_item(impl_item_id);
-                if impl_item.span.from_expansion() {
-                    continue;
-                }
-
-                // Only consider functions for ordering
-                if let ImplItemKind::Fn(ref sig, _) = impl_item.kind {
-                    let name = impl_item.ident.name;
-
-                    let visibility = cx.tcx.visibility(impl_item.owner_id.def_id);
-
-                    let Some(current_category) = MethodMetadata::from(
-                        sig,
-                        cx,
-                        impl_item.owner_id,
-                        self_ty,
-                        name,
-                        visibility,
-                    ) else {
-                        continue;
-                    };
-
-                    if let Some(lc) = last_category
-                        && current_category.priority() < lc.priority()
-                    {
-                        let msg = format!(
-                            "methods are not ordered correctly: `{current_category}` declared after `{lc}`"
-                        );
-                        span_lint_and_help(
-                            cx,
-                            FUNCORDER_RS,
-                            impl_item.span,
-                            msg,
-                            None,
-                            "reorder functions to be constructors, public, restricted",
-                        );
-                    }
-                    last_category = Some(current_category);
-                }
-            }
+            last_category = Some(current_category);
         }
     }
 }
