@@ -70,7 +70,7 @@ impl<'tcx> LateLintPass<'tcx> for FuncorderRs {
         let ItemKind::Impl(impl_block) = item.kind else {
             return;
         };
-        if item.span.from_expansion() || impl_block.of_trait.is_some() {
+        if impl_block.of_trait.is_some() || item.span.from_expansion() {
             return;
         }
 
