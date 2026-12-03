@@ -19,10 +19,10 @@ LL | |     }
    |
    = help: reorder functions to be constructors, public, restricted
 
-error: methods are not ordered correctly: `Constructor(maybe_constructor)` declared after `Public(foo)`
+error: methods are not ordered correctly: `Constructor(maybe_new)` declared after `Public(foo)`
   --> $DIR/main.rs:39:5
    |
-LL | /     pub fn maybe_constructor() -> Option<Self> {
+LL | /     pub fn maybe_new() -> Option<Self> {
 LL | |         //~^ funcorder_rs
 LL | |         Option::Some(C)
 LL | |     }
@@ -41,10 +41,10 @@ LL | |     }
    |
    = help: reorder functions to be constructors, public, restricted
 
-error: methods are not ordered correctly: `Constructor(my_constructor)` declared after `Public(foo)`
+error: methods are not ordered correctly: `Constructor(try_new)` declared after `Public(foo)`
   --> $DIR/main.rs:63:5
    |
-LL | /     pub fn my_constructor() -> Result<E, ()> {
+LL | /     pub fn try_new() -> Result<E, ()> {
 LL | |         //~^ funcorder_rs
 LL | |         Ok(E {})
 LL | |     }

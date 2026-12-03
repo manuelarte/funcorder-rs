@@ -36,7 +36,7 @@ struct C;
 impl C {
     pub fn foo(&self) {}
 
-    pub fn maybe_constructor() -> Option<Self> {
+    pub fn maybe_new() -> Option<Self> {
         //~^ funcorder_rs
         Option::Some(C)
     }
@@ -60,7 +60,7 @@ struct E;
 impl E {
     pub fn foo(&self) {}
 
-    pub fn my_constructor() -> Result<E, ()> {
+    pub fn try_new() -> Result<E, ()> {
         //~^ funcorder_rs
         Ok(E {})
     }
