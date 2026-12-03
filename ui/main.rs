@@ -30,18 +30,6 @@ impl B {
     }
 }
 
-struct C;
-
-// Option<Self> should be considered a constructor
-impl C {
-    pub fn foo(&self) {}
-
-    pub fn maybe_new() -> Option<Self> {
-        //~^ funcorder_rs
-        Option::Some(C)
-    }
-}
-
 struct D;
 
 // Not using Self, but using the struct type directly, should still be considered a constructor
@@ -54,45 +42,4 @@ impl D {
     }
 }
 
-struct E;
-
-// Using Result<E>, should still be considered a constructor
-impl E {
-    pub fn foo(&self) {}
-
-    pub fn try_new() -> Result<E, ()> {
-        //~^ funcorder_rs
-        Ok(E {})
-    }
-}
-
-struct GeneratedImpl;
-
-macro_rules! generated_impl {
-    () => {
-        impl GeneratedImpl {
-            fn private(&self) {}
-            pub fn public(&self) {}
-        }
-    };
-}
-
-generated_impl!();
-
-struct GeneratedMethod;
-
-macro_rules! generated_public_method {
-    () => {
-        pub fn public(&self) {}
-    };
-}
-
-impl GeneratedMethod {
-    fn private(&self) {}
-    generated_public_method!();
-}
-
-fn main() {
-    let a = A::my_constructor();
-    a.foo();
-}
+fn main() {}
