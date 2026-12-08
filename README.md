@@ -1,5 +1,7 @@
 # funcorder-rs
 
+[![CI](https://github.com/manuelarte/funcorder-rs/actions/workflows/ci.yml/badge.svg)](https://github.com/manuelarte/funcorder-rs/actions/workflows/ci.yml)
+
 A linter based on the Go Uber style guideline [Function Grouping And Ordering][uber-function].
 
 ## What it does
