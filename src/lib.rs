@@ -17,8 +17,9 @@ use rustc_lint::{LateContext, LateLintPass};
 dylint_linting::declare_late_lint! {
     /// ### What it does
     /// Checks non-macro-expanded methods in inherent `impl` blocks are ordered
-    /// consistently: constructor-like associated functions first, then public
-    /// receiver methods, and then restricted-visibility receiver methods.
+    /// consistently: public constructor-like associated functions first, then
+    /// restricted-visibility constructors, then public receiver methods, and
+    /// then restricted-visibility receiver methods.
     ///
     /// ### Why is this bad?
     /// Following a consistent order for methods within an `impl` block improves readability
@@ -60,7 +61,7 @@ dylint_linting::declare_late_lint! {
     /// ```
     pub FUNCORDER_RS,
     Warn,
-    "Linter that orders constructor-like functions, public methods, and restricted-visibility methods"
+    "Linter that orders public constructors, restricted constructors, public methods, and restricted methods"
 }
 
 impl<'tcx> LateLintPass<'tcx> for FuncorderRs {
@@ -108,7 +109,7 @@ impl<'tcx> LateLintPass<'tcx> for FuncorderRs {
                 impl_item.span,
                 msg,
                 None,
-                "reorder functions to be constructors, public, restricted",
+                "reorder functions to be constructors (public and restricted), methods (public and restricted)",
             );
             last_category = Some(current_category);
         }

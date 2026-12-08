@@ -1,4 +1,4 @@
-error: methods are not ordered correctly: `Constructor(maybe_new)` declared after `Public(foo)`
+error: methods are not ordered correctly: `[Public]Constructor(maybe_new)` declared after `[Public]Method(foo)`
   --> $DIR/different_constructors.rs:7:5
    |
 LL | /     pub fn maybe_new() -> Option<Self> {
@@ -6,11 +6,11 @@ LL | |         Option::Some(C)
 LL | |     }
    | |_____^
    |
-   = help: reorder functions to be constructors, public, restricted
+   = help: reorder functions to be constructors (public and restricted), methods (public and restricted)
    = note: `-D funcorder-rs` implied by `-D warnings`
    = help: to override `-D warnings` add `#[allow(funcorder_rs)]`
 
-error: methods are not ordered correctly: `Constructor(try_new)` declared after `Public(foo)`
+error: methods are not ordered correctly: `[Public]Constructor(try_new)` declared after `[Public]Method(foo)`
   --> $DIR/different_constructors.rs:18:5
    |
 LL | /     pub fn try_new() -> Result<E, ()> {
@@ -18,7 +18,7 @@ LL | |         Ok(E {})
 LL | |     }
    | |_____^
    |
-   = help: reorder functions to be constructors, public, restricted
+   = help: reorder functions to be constructors (public and restricted), methods (public and restricted)
 
 error: aborting due to 2 previous errors
 
