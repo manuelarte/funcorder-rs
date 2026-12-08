@@ -7,10 +7,15 @@ use rustc_span::Symbol;
 use std::fmt::Formatter;
 
 #[derive(PartialEq, Eq, Debug, Copy, Clone)]
-pub(super) enum MethodKind {
-    Constructor,
+pub(super) enum FnVisibility {
     Public,
     Restricted,
+}
+
+#[derive(PartialEq, Eq, Debug, Copy, Clone)]
+pub(super) enum MethodKind {
+    Constructor(FnVisibility),
+    Method(FnVisibility),
 }
 
 pub(super) struct MethodMetadata {
@@ -32,17 +37,21 @@ impl MethodMetadata {
 
         if is_constructor(fn_sig, cx, impl_item.owner_id, self_ty) {
             Some(Self {
-                kind: MethodKind::Constructor,
+                kind: if visibility.is_public() {
+                    MethodKind::Constructor(FnVisibility::Public)
+                } else {
+                    MethodKind::Constructor(FnVisibility::Restricted)
+                },
                 name,
             })
         } else if input_has_self(fn_sig) && visibility.is_public() {
             Some(Self {
-                kind: MethodKind::Public,
+                kind: MethodKind::Method(FnVisibility::Public),
                 name,
             })
         } else if input_has_self(fn_sig) && !visibility.is_public() {
             Some(Self {
-                kind: MethodKind::Restricted,
+                kind: MethodKind::Method(FnVisibility::Restricted),
                 name,
             })
         } else {
@@ -52,9 +61,10 @@ impl MethodMetadata {
 
     pub(super) fn priority(&self) -> u8 {
         match self.kind {
-            MethodKind::Constructor => 0,
-            MethodKind::Public => 1,
-            MethodKind::Restricted => 2,
+            MethodKind::Constructor(FnVisibility::Public) => 0,
+            MethodKind::Constructor(FnVisibility::Restricted) => 1,
+            MethodKind::Method(FnVisibility::Public) => 2,
+            MethodKind::Method(FnVisibility::Restricted) => 3,
         }
     }
 }

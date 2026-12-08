@@ -5,8 +5,11 @@ A linter based on the Go Uber style guideline [Function Grouping And Ordering][u
 ## What it does
 
 Checks non-macro-expanded functions in inherent `impl` blocks, ordering
-constructor-like associated functions first, then public receiver methods,
-then restricted-visibility receiver methods.
+public constructor-like associated functions first, then restricted-visibility
+constructors, then public receiver methods, then restricted-visibility receiver
+methods. Constructors can return the implementing type directly, `Option<Self>`,
+or `Result<Self, _>`. Only `pub` constructors are public; private constructors and
+those with `pub(crate)`, `pub(super)`, or `pub(in ...)` visibility are restricted.
 
 ## Why is this bad?
 
@@ -40,6 +43,10 @@ struct MyStruct;
 
 impl MyStruct {
     pub fn constructor() -> Self {
+        MyStruct
+    }
+
+    fn private_constructor() -> Self {
         MyStruct
     }
 
