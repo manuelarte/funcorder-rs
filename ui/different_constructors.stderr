@@ -1,4 +1,4 @@
-error: methods are not ordered correctly: `Constructor(Public)(maybe_new)` declared after `Method(Public)(foo)`
+error: methods are not ordered correctly: `[Public]Constructor(maybe_new)` declared after `[Public]Method(foo)`
   --> $DIR/different_constructors.rs:7:5
    |
 LL | /     pub fn maybe_new() -> Option<Self> {
@@ -10,7 +10,7 @@ LL | |     }
    = note: `-D funcorder-rs` implied by `-D warnings`
    = help: to override `-D warnings` add `#[allow(funcorder_rs)]`
 
-error: methods are not ordered correctly: `Constructor(Public)(try_new)` declared after `Method(Public)(foo)`
+error: methods are not ordered correctly: `[Public]Constructor(try_new)` declared after `[Public]Method(foo)`
   --> $DIR/different_constructors.rs:18:5
    |
 LL | /     pub fn try_new() -> Result<E, ()> {

@@ -1,4 +1,4 @@
-error: methods are not ordered correctly: `Constructor(Public)(new)` declared after `Constructor(Restricted)(private_new)`
+error: methods are not ordered correctly: `[Public]Constructor(new)` declared after `[Restricted]Constructor(private_new)`
   --> $DIR/constructor_visibility.rs:10:5
    |
 LL | /     pub fn new() -> Self {
@@ -11,7 +11,7 @@ LL | |     }
    = note: `-D funcorder-rs` implied by `-D warnings`
    = help: to override `-D warnings` add `#[allow(funcorder_rs)]`
 
-error: methods are not ordered correctly: `Constructor(Public)(new)` declared after `Constructor(Restricted)(crate_new)`
+error: methods are not ordered correctly: `[Public]Constructor(new)` declared after `[Restricted]Constructor(crate_new)`
   --> $DIR/constructor_visibility.rs:23:5
    |
 LL | /     pub fn new() -> Option<Self> {
@@ -22,7 +22,7 @@ LL | |     }
    |
    = help: reorder functions to be constructors (public and restricted), methods (public and restricted)
 
-error: methods are not ordered correctly: `Constructor(Public)(new)` declared after `Constructor(Restricted)(super_new)`
+error: methods are not ordered correctly: `[Public]Constructor(new)` declared after `[Restricted]Constructor(super_new)`
   --> $DIR/constructor_visibility.rs:37:9
    |
 LL | /         pub fn new() -> Result<Self, ()> {
@@ -33,7 +33,7 @@ LL | |         }
    |
    = help: reorder functions to be constructors (public and restricted), methods (public and restricted)
 
-error: methods are not ordered correctly: `Constructor(Public)(new)` declared after `Constructor(Restricted)(scoped_new)`
+error: methods are not ordered correctly: `[Public]Constructor(new)` declared after `[Restricted]Constructor(scoped_new)`
   --> $DIR/constructor_visibility.rs:50:9
    |
 LL | /         pub fn new() -> ScopedFirst {
@@ -44,7 +44,7 @@ LL | |         }
    |
    = help: reorder functions to be constructors (public and restricted), methods (public and restricted)
 
-error: methods are not ordered correctly: `Constructor(Restricted)(private_new)` declared after `Method(Public)(public_method)`
+error: methods are not ordered correctly: `[Restricted]Constructor(private_new)` declared after `[Public]Method(public_method)`
   --> $DIR/constructor_visibility.rs:100:5
    |
 LL | /     fn private_new() -> Option<Self> {
@@ -55,7 +55,7 @@ LL | |     }
    |
    = help: reorder functions to be constructors (public and restricted), methods (public and restricted)
 
-error: methods are not ordered correctly: `Constructor(Restricted)(crate_new)` declared after `Method(Restricted)(private_method)`
+error: methods are not ordered correctly: `[Restricted]Constructor(crate_new)` declared after `[Restricted]Method(private_method)`
   --> $DIR/constructor_visibility.rs:111:5
    |
 LL | /     pub(crate) fn crate_new() -> Result<Self, ()> {

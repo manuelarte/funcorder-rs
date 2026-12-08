@@ -71,7 +71,11 @@ impl MethodMetadata {
 
 impl std::fmt::Display for MethodMetadata {
     fn fmt(&self, f: &mut Formatter<'_>) -> Result<(), std::fmt::Error> {
-        write!(f, "{:?}({})", self.kind, self.name)
+        let (kind, visibility) = match self.kind {
+            MethodKind::Constructor(visibility) => ("Constructor", visibility),
+            MethodKind::Method(visibility) => ("Method", visibility),
+        };
+        write!(f, "[{visibility:?}]{kind}({})", self.name)
     }
 }
 

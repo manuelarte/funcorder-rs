@@ -1,4 +1,4 @@
-error: methods are not ordered correctly: `Method(Public)(foo)` declared after `Method(Restricted)(fo)`
+error: methods are not ordered correctly: `[Public]Method(foo)` declared after `[Restricted]Method(fo)`
   --> $DIR/main.rs:11:5
    |
 LL |     pub fn foo(&self) {}
@@ -8,7 +8,7 @@ LL |     pub fn foo(&self) {}
    = note: `-D funcorder-rs` implied by `-D warnings`
    = help: to override `-D warnings` add `#[allow(funcorder_rs)]`
 
-error: methods are not ordered correctly: `Constructor(Public)(my_constructor)` declared after `Method(Public)(foo)`
+error: methods are not ordered correctly: `[Public]Constructor(my_constructor)` declared after `[Public]Method(foo)`
   --> $DIR/main.rs:14:5
    |
 LL | /     pub fn my_constructor() -> Self {
@@ -19,7 +19,7 @@ LL | |     }
    |
    = help: reorder functions to be constructors (public and restricted), methods (public and restricted)
 
-error: methods are not ordered correctly: `Constructor(Public)(my_constructor)` declared after `Method(Public)(foo)`
+error: methods are not ordered correctly: `[Public]Constructor(my_constructor)` declared after `[Public]Method(foo)`
   --> $DIR/main.rs:39:5
    |
 LL | /     pub fn my_constructor() -> D {
